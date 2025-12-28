@@ -1,0 +1,325 @@
+# Architecture Overview
+
+MLVScan is built on a modular, cross-platform architecture that separates concerns and enables code reuse across multiple platforms.
+
+## System Architecture
+
+```mermaid
+graph TD
+    Core[MLVScan.Core<br/><i>NuGet Package</i>]:::core
+    
+    subgraph Platforms
+        ML[MLVScan<br/><i>MelonLoader Plugin</i>]:::impl
+        Web[MLVScanWeb<br/><i>Blazor WASM</i>]:::impl
+        BepIn[BepInEx Plugin<br/><i>Planned</i>]:::planned
+    end
+
+    Core -->|"Provides Engine"| ML
+    Core -->|"Provides Engine"| Web
+    Core -->|"Provides Engine"| BepIn
+
+    classDef core fill:#6a00ff,stroke:#333,stroke-width:2px,color:white;
+    classDef impl fill:#00c853,stroke:#333,stroke-width:2px,color:white;
+    classDef planned fill:#eeeeee,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5,color:#666;
+```
+
+### Component Breakdown
+
+### 1. MLVScan (MelonLoader Plugin)
+
+**Repository**: [github.com/ifBars/MLVScan](https://github.com/ifBars/MLVScan)
+
+**Purpose**: Runtime mod scanner for MelonLoader-based games
+
+**Key Components**:
+
+- `Core.cs` - Main plugin entry point
+- `ServiceFactory.cs` - Creates platform-specific services
+- `ConfigManager.cs` - Handles MelonPreferences configuration
+- `ModScanner.cs` - Orchestrates scanning of installed mods
+- `ModDisabler.cs` - Safely disables suspicious mods
+- `Adapters/` - MelonLoader-specific implementations
+
+**Responsibilities**:
+- Initialize scanning on game startup
+- Manage SHA256 whitelist via MelonPreferences
+- Disable suspicious mods before they load
+- Generate detailed reports
+- Provide MelonLoader console output
+
+### 2. MLVScan.Core (Shared Engine)
+
+**Repository**: [github.com/ifBars/MLVScan.Core](https://github.com/ifBars/MLVScan.Core)
+
+**NuGet Package**: [nuget.org/packages/MLVScan.Core](https://www.nuget.org/packages/MLVScan.Core)
+
+**Purpose**: Platform-agnostic IL analysis and malware detection
+
+**Key Components**:
+
+#### Abstractions Layer
+- `IScanLogger` - Logging abstraction
+- `IAssemblyResolverProvider` - Platform-specific assembly resolution
+- `IScanRule` - Detection rule interface
+
+#### Models
+- `ScanConfig` - Configuration options
+- `ScanFinding` - Detection results
+- `Severity` - Threat level enumeration
+- `MethodSignals` - Multi-signal tracking
+- `Rules/` - 17+ detection rule implementations
+
+#### Services
+- `AssemblyScanner` - Main scanning orchestrator
+- `TypeScanner` - Type-level analysis
+- `MethodScanner` - Method-level analysis
+- `InstructionAnalyzer` - IL instruction-level analysis
+- `ReflectionDetector` - Reflection-based attack detection
+- `SignalTracker` - Multi-signal pattern tracking
+- `StringPatternDetector` - String encoding detection
+
+#### RuleFactory
+- `CreateDefaultRules()` - Centralized rule creation
+
+**Responsibilities**:
+- Deep IL code analysis using Mono.Cecil
+- Pattern detection across 17+ rule types
+- Multi-signal detection to reduce false positives
+- Platform-agnostic scanning
+- Extensible rule system
+
+### 3. MLVScanWeb (Web Scanner)
+
+**Repository**: [github.com/ifBars/MLVScanWeb](https://github.com/ifBars/MLVScanWeb)
+
+**Purpose**: Browser-based mod scanner for pre-installation verification
+
+**Technology**: Blazor WebAssembly (C# in browser)
+
+**Key Features**:
+- Upload mod files for scanning
+- Client-side analysis (no file upload to server)
+- Same detection engine as MelonLoader version
+- Real-time scan results
+- No installation required
+
+**Use Cases**:
+- Pre-screen mods before installation
+- Verify mod safety without MelonLoader
+- Share scan results via URL
+- Community verification tool
+
+### 4. BepInEx Support (Planned)
+
+**Status**: Future development
+
+**Purpose**: Extend MLVScan to BepInEx-based games
+
+**Implementation**: Similar to MelonLoader version, using MLVScan.Core
+
+## Data Flow
+
+### Scanning Process
+
+```
+1. Game Launch / File Upload
+         │
+         ▼
+2. MLVScan Plugin / MLVScanWeb Initializes
+         │
+         ▼
+3. Enumerate Mod Files
+         │
+         ▼
+4. For Each Mod:
+   ├─► Calculate SHA256 Hash
+   ├─► Check Whitelist
+   │   ├─► Whitelisted? → Skip
+   │   └─► Not Whitelisted? → Continue
+   │
+   ├─► MLVScan.Core.AssemblyScanner.Scan()
+   │   ├─► Load Assembly with Mono.Cecil
+   │   ├─► TypeScanner: Analyze Types
+   │   ├─► MethodScanner: Analyze Methods
+   │   │   └─► InstructionAnalyzer: Analyze IL Instructions
+   │   │       └─► Apply 17+ Detection Rules
+   │   │           └─► SignalTracker: Multi-signal Detection
+   │   │
+   │   └─► Return ScanFinding[]
+   │
+   ├─► Aggregate Findings by Severity
+   │
+   └─► High Severity? → Disable Mod
+                      → Generate Report
+```
+
+## Detection Rule Architecture
+
+### Rule Interface
+
+```csharp
+public interface IScanRule
+{
+    string Description { get; }
+    Severity Severity { get; }
+    bool IsSuspicious(MethodReference method);
+}
+```
+
+### Rule Categories
+
+1. **Critical Severity**
+   - Shell32Rule (Windows shell execution)
+   - LoadFromStreamRule (Dynamic assembly loading)
+   - DataExfiltrationRule (Network data sending)
+   - PersistenceRule (Auto-run mechanisms)
+   - COMReflectionAttackRule (COM-based attacks)
+
+2. **High Severity**
+   - ProcessStartRule (Process execution)
+   - ReflectionRule (Reflection-based invocation)
+   - RegistryRule (Registry manipulation)
+   - EncodedStringLiteralRule (Numeric-encoded strings)
+   - DllImportRule (Native code imports)
+
+3. **Medium Severity**
+   - Base64Rule (Base64 encoding/decoding)
+   - HexStringRule (Hex string patterns)
+   - ByteArrayManipulationRule (Byte array operations)
+
+4. **Low Severity**
+   - EnvironmentPathRule (Environment variable access)
+
+### Multi-Signal Detection
+
+To reduce false positives, MLVScan tracks multiple signals within the same context:
+
+- **Method-level signals**: Multiple suspicious patterns in one method
+- **Type-level signals**: Patterns spread across a class
+- **Contextual analysis**: Benign operations only flagged when combined with others
+
+**Example**: Base64 decoding alone doesn't trigger a finding, but Base64 + Process.Start does.
+
+## Platform Abstraction
+
+### Assembly Resolution
+
+Different platforms resolve game assemblies differently:
+
+```csharp
+// MelonLoader
+public class MelonLoaderResolverProvider : IAssemblyResolverProvider
+{
+    public IAssemblyResolver CreateResolver()
+    {
+        // Add MelonLoader's Managed directory
+    }
+}
+
+// Web
+public class WebResolverProvider : IAssemblyResolverProvider
+{
+    public IAssemblyResolver CreateResolver()
+    {
+        // Use default resolver (no game assemblies needed)
+    }
+}
+```
+
+### Logging
+
+```csharp
+// MelonLoader
+public class MelonLoaderLogger : IScanLogger
+{
+    public void Log(string message) => MelonLogger.Msg(message);
+}
+
+// Web
+public class BlazorLogger : IScanLogger
+{
+    public void Log(string message) => Console.WriteLine(message);
+}
+```
+
+## Configuration System
+
+### MLVScan (MelonLoader)
+
+Uses MelonPreferences:
+
+```ini
+[MLVScan]
+WhitelistedHashes = [...]
+DisableThreshold = Medium
+DumpFullIlReports = false
+```
+
+### MLVScan.Core
+
+Platform-agnostic `ScanConfig`:
+
+```csharp
+var config = new ScanConfig
+{
+    EnableMultiSignalDetection = true,
+    DetectAssemblyMetadata = true
+};
+```
+
+## Extensibility
+
+### Adding New Rules
+
+1. Create class implementing `IScanRule` in MLVScan.Core
+2. Add to `RuleFactory.CreateDefaultRules()`
+3. Rules automatically used by all platforms
+
+### Adding New Platforms
+
+1. Reference MLVScan.Core NuGet package
+2. Implement `IAssemblyResolverProvider` for your platform
+3. Implement `IScanLogger` for your platform
+4. Create platform-specific entry point
+5. Call `AssemblyScanner.Scan()`
+
+## Dependencies
+
+### MLVScan (MelonLoader)
+- MelonLoader (via assembly reference)
+- MLVScan.Core (NuGet)
+
+### MLVScan.Core
+- Mono.Cecil (IL analysis)
+- System.Security.Cryptography (SHA256)
+
+### MLVScanWeb
+- Blazor WebAssembly
+- MLVScan.Core (NuGet)
+
+## Performance Considerations
+
+- **Lazy Loading**: Only scans when needed
+- **Hash Caching**: Avoids re-scanning whitelisted mods
+- **Early Exit**: Stops scanning if whitelist match found
+- **Parallel Processing**: Can scan multiple mods concurrently (platform-dependent)
+
+## Security Model
+
+### Trust Boundaries
+
+1. **MLVScan.Core**: No network, no file I/O (pure analysis)
+2. **MLVScan Plugin**: Trusted platform code (file I/O for scanning)
+3. **Whitelist**: User-controlled trust decisions
+
+### SHA256 Verification
+
+- Cryptographically secure (collision-resistant)
+- Tamper-evident
+- Content-based (filename-independent)
+
+## Related Pages
+
+- [Getting Started](Getting-Started)
+- [Whitelisting](Whitelisting)
+- [Scan Reports](Scan-Reports)
