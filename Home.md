@@ -6,6 +6,7 @@ Welcome to the MLVScan wiki! This is your comprehensive guide to using MLVScan, 
 
 - [Home](Home)
 - [Getting Started](Getting-Started)
+- [Developer CLI Guide](Developer-CLI)
 - [SHA256 Hash-Based Whitelisting](Whitelisting)
 - [Understanding Scan Reports](Scan-Reports)
 - [Architecture Overview](Architecture)
@@ -21,9 +22,10 @@ MLVScan is a security tool that scans MelonLoader mods before they execute, dete
 - **Pre-load Scanning**: Analyzes mods before execution
 - **SHA256 Hash-Based Whitelisting**: Uses cryptographic hashes for secure mod verification
 - **Modular Detection Rules**: Powered by [MLVScan.Core](https://github.com/ifBars/MLVScan.Core)
-- **Cross-Platform Engine**: Same detection engine used across MelonLoader, Web, and (planned) BepInEx
+- **Cross-Platform Engine**: Same detection engine used across MelonLoader, Web, CLI, and (planned) BepInEx
 - **Detailed Threat Reports**: Comprehensive findings with severity levels
 - **Automatic Protection**: Disables suspicious mods automatically
+- **Developer CLI**: Scan mods during development with remediation guidance and CI/CD integration
 
 ## 🚀 Quick Start
 
@@ -35,7 +37,8 @@ MLVScan is a security tool that scans MelonLoader mods before they execute, dete
 
 MLVScan uses a modular architecture:
 
-- **MLVScan** (MelonLoader) - This plugin
+- **MLVScan** (MelonLoader) - Runtime mod scanner
+- **[MLVScan.DevCLI](https://github.com/ifBars/MLVScan.DevCLI)** - Developer CLI for mod development
 - **[MLVScan.Core](https://github.com/ifBars/MLVScan.Core)** - Shared scanning engine (NuGet package)
 - **[MLVScanWeb](https://github.com/ifBars/MLVScanWeb)** - Web-based scanner
 - **BepInEx Support** - Coming soon
@@ -43,6 +46,7 @@ MLVScan uses a modular architecture:
 ## 📖 More Resources
 
 - [GitHub Repository](https://github.com/ifBars/MLVScan)
+- [MLVScan.DevCLI Documentation](Developer-CLI)
 - [MLVScan.Core Documentation](https://github.com/ifBars/MLVScan.Core/wiki)
 - [Report Issues](https://github.com/ifBars/MLVScan/issues)
 - [Modding Discord](https://discord.gg/UD4K4chKak)

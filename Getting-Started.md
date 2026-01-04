@@ -75,6 +75,41 @@ DumpFullIlReports = false
 - **DisableThreshold**: Minimum severity level to trigger mod disabling (`Low`, `Medium`, `High`, `Critical`)
 - **DumpFullIlReports**: Generate complete IL dumps for flagged mods (advanced debugging)
 
+## Development Scanning with MLVScan.DevCLI
+
+If you're developing your own mods, you can use MLVScan.DevCLI to scan your builds during development:
+
+### Installation
+
+```bash
+dotnet tool install --global MLVScan.DevCLI
+```
+
+### Basic Usage
+
+```bash
+# Scan your built mod
+mlvscan-dev MyMod.dll
+
+# Get JSON output for CI/CD
+mlvscan-dev MyMod.dll --json
+
+# Fail build on high severity issues
+mlvscan-dev MyMod.dll --fail-on High
+```
+
+### MSBuild Integration
+
+Add this to your `.csproj` to automatically scan after builds:
+
+```xml
+<Target Name="MLVScanCheck" AfterTargets="Build">
+  <Exec Command="dotnet mlvscan-dev $(TargetPath)" />
+</Target>
+```
+
+For more information on the Developer CLI, see the [Developer CLI Guide](Developer-CLI).
+
 ## First-Time Setup
 
 On your first launch, MLVScan will:
@@ -101,6 +136,7 @@ YourGame/UserData/MLVScan/Reports/
 
 - [Learn about SHA256 hash-based whitelisting](Whitelisting)
 - [Understand scan reports](Scan-Reports)
+- [Use the Developer CLI for mod development](Developer-CLI)
 - [Troubleshooting common issues](Troubleshooting)
 - [View frequently asked questions](FAQ)
 

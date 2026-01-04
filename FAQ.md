@@ -251,6 +251,7 @@ Yes:
 
 A **platform-agnostic NuGet package** containing the scanning engine. It enables:
 - MelonLoader plugin (MLVScan)
+- Developer CLI tool (MLVScan.DevCLI)
 - Web scanner (MLVScanWeb)
 - Future BepInEx support
 
@@ -275,12 +276,20 @@ Yes! MLVScan.Core is available as a NuGet package:
 dotnet add package MLVScan.Core
 ```
 
-See [MLVScan.Core Documentation](https://github.com/ifBars/MLVScan.Core/wiki) for integration guide.
+For mod developers, you can also use **MLVScan.DevCLI** to scan your builds:
+
+```bash
+dotnet tool install --global MLVScan.DevCLI
+mlvscan-dev MyMod.dll
+```
+
+See [Developer CLI Guide](Developer-CLI) and [MLVScan.Core Documentation](https://github.com/ifBars/MLVScan.Core/wiki) for integration guide.
 
 ### Is MLVScan open source?
 
 Yes. Licensed under **GPL-3.0-or-later**:
 - [MLVScan](https://github.com/ifBars/MLVScan)
+- [MLVScan.DevCLI](https://github.com/ifBars/MLVScan.DevCLI)
 - [MLVScan.Core](https://github.com/ifBars/MLVScan.Core)
 - [MLVScanWeb](https://github.com/ifBars/MLVScanWeb)
 
@@ -411,15 +420,26 @@ For most users, requesting new rules via GitHub is easier.
 
 ### Can I scan mods without MelonLoader?
 
-Yes! Use **[MLVScanWeb](https://github.com/ifBars/MLVScanWeb)**:
+Yes! You have two options:
+
+**MLVScanWeb** ([github.com/ifBars/MLVScanWeb](https://github.com/ifBars/MLVScanWeb)):
 - Browser-based
 - No installation
 - Same detection engine
 - Great for pre-screening mods
 
+**MLVScan.DevCLI** ([github.com/ifBars/MLVScan.DevCLI](https://github.com/ifBars/MLVScan.DevCLI)):
+- Command-line tool for developers
+- CI/CD integration
+- MSBuild support
+- Developer-friendly remediation guidance
+
+See [Developer CLI Guide](Developer-CLI) for more information.
+
 ## Related Documentation
 
 - [Getting Started](Getting-Started) - Installation guide
+- [Developer CLI Guide](Developer-CLI) - Development scanning and CI/CD
 - [Whitelisting](Whitelisting) - SHA256 hash whitelisting
 - [Scan Reports](Scan-Reports) - Understanding reports
 - [Architecture](Architecture) - Technical overview

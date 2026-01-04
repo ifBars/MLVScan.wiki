@@ -386,6 +386,68 @@ Verdict: Custom asset loader
 Action: Review code, likely safe if from trusted source
 ```
 
+## Developer CLI Reports
+
+When using **MLVScan.DevCLI** for development scanning, the output format differs from the runtime plugin:
+
+### Console Output Format
+
+```
+MLVScan Developer Report
+========================
+Assembly: MyMod.dll
+Findings: 2
+
+[High] Detected executable write near persistence-prone directory
+  Rule: PersistenceRule
+  Occurrences: 1
+
+  Developer Guidance:
+  For mod settings, use MelonPreferences. For save data, use the game's
+  save system or Application.persistentDataPath with .json extension.
+  📚 https://melonwiki.xyz/#/modders/preferences
+  Suggested APIs: MelonPreferences.CreateEntry<T>
+
+  Locations:
+    • MyMod.SaveManager.SaveSettings:42
+
+────────────────────────────────────────
+```
+
+### Key Differences
+
+- **Developer Guidance**: Each finding includes specific remediation advice
+- **Documentation Links**: Direct links to relevant MelonLoader documentation
+- **Alternative APIs**: Suggests safe alternatives to suspicious patterns
+- **IsRemediable**: Indicates whether a safe alternative exists
+
+### JSON Output
+
+For CI/CD integration, use the `--json` flag:
+
+```json
+{
+  "assemblyName": "MyMod.dll",
+  "totalFindings": 2,
+  "findings": [
+    {
+      "ruleId": "PersistenceRule",
+      "description": "Detected executable write near persistence-prone directory",
+      "severity": "High",
+      "location": "MyMod.SaveManager.SaveSettings:42",
+      "guidance": {
+        "remediation": "For mod settings, use MelonPreferences...",
+        "documentationUrl": "https://melonwiki.xyz/#/modders/preferences",
+        "alternativeApis": ["MelonPreferences.CreateEntry<T>"],
+        "isRemediable": true
+      }
+    }
+  ]
+}
+```
+
+For more information on the Developer CLI, see [Developer CLI Guide](Developer-CLI).
+
 ## Related Pages
 
 - [Whitelisting](Whitelisting) - How to whitelist verified mods

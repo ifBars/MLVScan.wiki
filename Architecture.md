@@ -7,14 +7,16 @@ MLVScan is built on a modular, cross-platform architecture that separates concer
 ```mermaid
 graph TD
     Core[MLVScan.Core<br/><i>NuGet Package</i>]:::core
-    
+
     subgraph Platforms
         ML[MLVScan<br/><i>MelonLoader Plugin</i>]:::impl
+        CLI[MLVScan.DevCLI<br/><i>.NET Tool</i>]:::impl
         Web[MLVScanWeb<br/><i>Blazor WASM</i>]:::impl
         BepIn[BepInEx Plugin<br/><i>Planned</i>]:::planned
     end
 
     Core -->|"Provides Engine"| ML
+    Core -->|"Provides Engine"| CLI
     Core -->|"Provides Engine"| Web
     Core -->|"Provides Engine"| BepIn
 
@@ -47,7 +49,44 @@ graph TD
 - Generate detailed reports
 - Provide MelonLoader console output
 
-### 2. MLVScan.Core (Shared Engine)
+### 2. MLVScan.DevCLI (Developer CLI Tool)
+
+**Repository**: [github.com/ifBars/MLVScan.DevCLI](https://github.com/ifBars/MLVScan.DevCLI)
+
+**NuGet Package**: [nuget.org/packages/MLVScan.DevCLI](https://www.nuget.org/packages/MLVScan.DevCLI)
+
+**Purpose**: Command-line tool for mod developers to scan builds during development
+
+**Key Components**:
+
+- `Program.cs` - CLI entry point using System.CommandLine
+- `Models.cs` - JSON serialization DTOs for scan output
+- `DevScanResult` - Result model with findings and guidance
+
+**Key Features**:
+
+- Developer-friendly console output with remediation guidance
+- JSON output format for CI/CD integration
+- Build failure support based on severity threshold (`--fail-on`)
+- Verbose mode for comprehensive analysis
+- MSBuild target integration for automatic post-build scanning
+
+**Responsibilities**:
+- Scan compiled mod DLLs during development
+- Provide actionable developer guidance for findings
+- Support CI/CD pipelines with machine-readable output
+- Enable build-time security checks
+- Document safe alternatives to suspicious patterns
+
+**Developer Guidance System**:
+
+Each finding includes structured guidance:
+- **Remediation**: Step-by-step fix instructions
+- **DocumentationUrl**: Links to relevant documentation (e.g., MelonWiki)
+- **AlternativeApis**: Safe API alternatives to use instead
+- **IsRemediable**: Whether a safe alternative exists
+
+### 3. MLVScan.Core (Shared Engine)
 
 **Repository**: [github.com/ifBars/MLVScan.Core](https://github.com/ifBars/MLVScan.Core)
 
@@ -88,7 +127,7 @@ graph TD
 - Platform-agnostic scanning
 - Extensible rule system
 
-### 3. MLVScanWeb (Web Scanner)
+### 4. MLVScanWeb (Web Scanner)
 
 **Repository**: [github.com/ifBars/MLVScanWeb](https://github.com/ifBars/MLVScanWeb)
 
@@ -109,7 +148,7 @@ graph TD
 - Share scan results via URL
 - Community verification tool
 
-### 4. BepInEx Support (Planned)
+### 5. BepInEx Support (Planned)
 
 **Status**: Future development
 
@@ -122,13 +161,13 @@ graph TD
 ### Scanning Process
 
 ```
-1. Game Launch / File Upload
+1. Game Launch / File Upload / CLI Execution
          │
          ▼
-2. MLVScan Plugin / MLVScanWeb Initializes
+2. MLVScan Plugin / MLVScanWeb / MLVScan.DevCLI Initializes
          │
          ▼
-3. Enumerate Mod Files
+3. Enumerate Mod Files / Load Target Assembly
          │
          ▼
 4. For Each Mod:
@@ -283,11 +322,18 @@ var config = new ScanConfig
 4. Create platform-specific entry point
 5. Call `AssemblyScanner.Scan()`
 
+Example: MLVScan.DevCLI demonstrates this pattern with a console-based logger and default resolver.
+
 ## Dependencies
 
 ### MLVScan (MelonLoader)
 - MelonLoader (via assembly reference)
 - MLVScan.Core (NuGet)
+
+### MLVScan.DevCLI
+- System.CommandLine (CLI parsing)
+- MLVScan.Core (NuGet)
+- MLVScan (for developer mode features)
 
 ### MLVScan.Core
 - Mono.Cecil (IL analysis)
@@ -321,5 +367,6 @@ var config = new ScanConfig
 ## Related Pages
 
 - [Getting Started](Getting-Started)
+- [Developer CLI Guide](Developer-CLI)
 - [Whitelisting](Whitelisting)
 - [Scan Reports](Scan-Reports)
