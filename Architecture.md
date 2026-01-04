@@ -11,7 +11,7 @@ graph TD
     subgraph Platforms
         ML[MLVScan<br/><i>MelonLoader Plugin</i>]:::impl
         CLI[MLVScan.DevCLI<br/><i>.NET Tool</i>]:::impl
-        Web[MLVScanWeb<br/><i>Blazor WASM</i>]:::impl
+        Web[MLVScan.Web<br/><i>Blazor WASM</i>]:::impl
         BepIn[BepInEx Plugin<br/><i>Planned</i>]:::planned
     end
 
@@ -127,9 +127,9 @@ Each finding includes structured guidance:
 - Platform-agnostic scanning
 - Extensible rule system
 
-### 4. MLVScanWeb (Web Scanner)
+### 4. MLVScan.Web (Web Scanner)
 
-**Repository**: [github.com/ifBars/MLVScanWeb](https://github.com/ifBars/MLVScanWeb)
+**Repository**: [github.com/ifBars/MLVScan.Web](https://github.com/ifBars/MLVScan.Web)
 
 **Purpose**: Browser-based mod scanner for pre-installation verification
 
@@ -164,7 +164,7 @@ Each finding includes structured guidance:
 1. Game Launch / File Upload / CLI Execution
          │
          ▼
-2. MLVScan Plugin / MLVScanWeb / MLVScan.DevCLI Initializes
+2. MLVScan Plugin / MLVScan.Web / MLVScan.DevCLI Initializes
          │
          ▼
 3. Enumerate Mod Files / Load Target Assembly
@@ -339,7 +339,7 @@ Example: MLVScan.DevCLI demonstrates this pattern with a console-based logger an
 - Mono.Cecil (IL analysis)
 - System.Security.Cryptography (SHA256)
 
-### MLVScanWeb
+### MLVScan.Web
 - Blazor WebAssembly
 - MLVScan.Core (NuGet)
 

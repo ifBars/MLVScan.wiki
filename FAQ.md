@@ -252,7 +252,7 @@ Yes:
 A **platform-agnostic NuGet package** containing the scanning engine. It enables:
 - MelonLoader plugin (MLVScan)
 - Developer CLI tool (MLVScan.DevCLI)
-- Web scanner (MLVScanWeb)
+- Web scanner (MLVScan.Web)
 - Future BepInEx support
 
 See [Architecture](Architecture) for details.
@@ -291,7 +291,7 @@ Yes. Licensed under **GPL-3.0-or-later**:
 - [MLVScan](https://github.com/ifBars/MLVScan)
 - [MLVScan.DevCLI](https://github.com/ifBars/MLVScan.DevCLI)
 - [MLVScan.Core](https://github.com/ifBars/MLVScan.Core)
-- [MLVScanWeb](https://github.com/ifBars/MLVScanWeb)
+- [MLVScan.Web](https://github.com/ifBars/MLVScan.Web)
 
 ## Security & Privacy
 
@@ -422,7 +422,7 @@ For most users, requesting new rules via GitHub is easier.
 
 Yes! You have two options:
 
-**MLVScanWeb** ([github.com/ifBars/MLVScanWeb](https://github.com/ifBars/MLVScanWeb)):
+**MLVScan.Web** ([github.com/ifBars/MLVScan.Web](https://github.com/ifBars/MLVScan.Web)):
 - Browser-based
 - No installation
 - Same detection engine

@@ -40,7 +40,7 @@ MLVScan uses a modular architecture:
 - **MLVScan** (MelonLoader) - Runtime mod scanner
 - **[MLVScan.DevCLI](https://github.com/ifBars/MLVScan.DevCLI)** - Developer CLI for mod development
 - **[MLVScan.Core](https://github.com/ifBars/MLVScan.Core)** - Shared scanning engine (NuGet package)
-- **[MLVScanWeb](https://github.com/ifBars/MLVScanWeb)** - Web-based scanner
+- **[MLVScan.Web](https://github.com/ifBars/MLVScan.Web)** - Web-based scanner
 - **BepInEx Support** - Coming soon
 
 ## 📖 More Resources
