@@ -10,15 +10,19 @@ graph TD
 
     subgraph Platforms
         ML[MLVScan<br/><i>MelonLoader Plugin</i>]:::impl
+        BepIn5[MLVScan<br/><i>BepInEx 5.x Patcher</i>]:::impl
+        BepIn6M[MLVScan<br/><i>BepInEx 6.x Mono</i>]:::impl
+        BepIn6I[MLVScan<br/><i>BepInEx 6.x IL2CPP</i>]:::impl
         CLI[MLVScan.DevCLI<br/><i>.NET Tool</i>]:::impl
         Web[MLVScan.Web<br/><i>Blazor WASM</i>]:::impl
-        BepIn[BepInEx Plugin<br/><i>Planned</i>]:::planned
     end
 
     Core -->|"Provides Engine"| ML
+    Core -->|"Provides Engine"| BepIn5
+    Core -->|"Provides Engine"| BepIn6M
+    Core -->|"Provides Engine"| BepIn6I
     Core -->|"Provides Engine"| CLI
     Core -->|"Provides Engine"| Web
-    Core -->|"Provides Engine"| BepIn
 
     classDef core fill:#6a00ff,stroke:#333,stroke-width:2px,color:white;
     classDef impl fill:#00c853,stroke:#333,stroke-width:2px,color:white;
@@ -148,13 +152,68 @@ Each finding includes structured guidance:
 - Share scan results via URL
 - Community verification tool
 
-### 5. BepInEx Support (Planned)
+### 5. MLVScan (BepInEx 5.x Patcher)
 
-**Status**: Future development
+**Repository**: [github.com/ifBars/MLVScan](https://github.com/ifBars/MLVScan)
 
-**Purpose**: Extend MLVScan to BepInEx-based games
+**Purpose**: Runtime mod scanner for BepInEx 5.x-based games
 
-**Implementation**: Similar to MelonLoader version, using MLVScan.Core
+**Key Components**:
+
+- `BepInEx/5/BepInEx5Patcher.cs` - Preloader patcher entry point
+- `BepInEx/BepInExPluginScanner.cs` - Orchestrates scanning of installed plugins
+- `BepInEx/BepInExPluginDisabler.cs` - Safely disables suspicious plugins
+- `BepInEx/BepInExConfigManager.cs` - Handles BepInEx configuration
+- `BepInEx/Adapters/` - BepInEx-specific implementations
+
+**Responsibilities**:
+- Initialize scanning during BepInEx preloader phase (before Chainloader)
+- Manage SHA256 whitelist via BepInEx config
+- Disable suspicious plugins before they load
+- Generate detailed reports
+- Provide BepInEx console/log output
+
+### 6. MLVScan (BepInEx 6.x Mono Plugin)
+
+**Repository**: [github.com/ifBars/MLVScan](https://github.com/ifBars/MLVScan)
+
+**Purpose**: Runtime mod scanner for BepInEx 6.x Mono-based games
+
+**Key Components**:
+
+- `BepInEx/6/Mono/BepInEx6MonoPatcher.cs` - Plugin entry point
+- `BepInEx/BepInExPluginScanner.cs` - Orchestrates scanning of installed plugins
+- `BepInEx/BepInExPluginDisabler.cs` - Safely disables suspicious plugins
+- `BepInEx/BepInExConfigManager.cs` - Handles BepInEx configuration
+- `BepInEx/Adapters/` - BepInEx-specific implementations
+
+**Responsibilities**:
+- Initialize scanning during plugin initialization
+- Manage SHA256 whitelist via BepInEx config
+- Disable suspicious plugins
+- Generate detailed reports
+- Provide BepInEx console/log output
+
+### 7. MLVScan (BepInEx 6.x IL2CPP Plugin)
+
+**Repository**: [github.com/ifBars/MLVScan](https://github.com/ifBars/MLVScan)
+
+**Purpose**: Runtime mod scanner for BepInEx 6.x IL2CPP-based games
+
+**Key Components**:
+
+- `BepInEx/6/IL2CPP/BepInEx6IL2CppPatcher.cs` - Plugin entry point
+- `BepInEx/BepInExPluginScanner.cs` - Orchestrates scanning of installed plugins
+- `BepInEx/BepInExPluginDisabler.cs` - Safely disables suspicious plugins
+- `BepInEx/BepInExConfigManager.cs` - Handles BepInEx configuration
+- `BepInEx/Adapters/` - BepInEx-specific implementations
+
+**Responsibilities**:
+- Initialize scanning during plugin initialization
+- Manage SHA256 whitelist via BepInEx config
+- Disable suspicious plugins
+- Generate detailed reports
+- Provide BepInEx console/log output
 
 ## Data Flow
 

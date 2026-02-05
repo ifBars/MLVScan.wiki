@@ -4,36 +4,104 @@ This guide will walk you through installing and using MLVScan to protect your ga
 
 ## Installation
 
+MLVScan supports **MelonLoader**, **BepInEx 5.x**, and **BepInEx 6.x** (Mono & Il2Cpp). Choose the appropriate section for your mod loader.
+
 ### Prerequisites
 
-- MelonLoader installed on your game
+- A compatible mod loader installed on your game (MelonLoader or BepInEx)
 - Basic familiarity with installing mods
+
+---
+
+## MelonLoader Installation
 
 ### Steps
 
 1. **Download MLVScan**
    - Visit the [Releases page](https://github.com/ifBars/MLVScan/releases)
-   - Download the latest `MLVScan.dll`
+   - Download the latest `MLVScan.MelonLoader.dll`
 
 2. **Install the Plugin**
    - Navigate to your game's installation folder
    - Open the `Plugins` folder (created by MelonLoader)
-   - Copy `MLVScan.dll` into the `Plugins` folder
+   - Copy `MLVScan.MelonLoader.dll` into the `Plugins` folder
 
 3. **Launch Your Game**
    - Start your game normally
    - MLVScan will automatically initialize and scan all installed mods
    - Check the MelonLoader console for scan results
 
+---
+
+## BepInEx 5.x Installation
+
+### Steps
+
+1. **Download MLVScan**
+   - Visit the [Releases page](https://github.com/ifBars/MLVScan/releases)
+   - Download the latest `MLVScan.BepInEx.dll`
+
+2. **Install the Patcher**
+   - Navigate to your game's installation folder
+   - Open the `BepInEx/patchers` folder
+   - Copy `MLVScan.BepInEx.dll` into the `BepInEx/patchers` folder
+
+3. **Launch Your Game**
+   - Start your game normally
+   - MLVScan will automatically initialize and scan all installed plugins
+   - Check the BepInEx console/log for scan results
+
+---
+
+## BepInEx 6.x Mono Installation
+
+### Steps
+
+1. **Download MLVScan**
+   - Visit the [Releases page](https://github.com/ifBars/MLVScan/releases)
+   - Download the latest `MLVScan.BepInEx6.Mono.dll`
+
+2. **Install the Plugin**
+   - Navigate to your game's installation folder
+   - Open the `BepInEx/plugins` folder
+   - Copy `MLVScan.BepInEx6.Mono.dll` into the `BepInEx/plugins` folder
+
+3. **Launch Your Game**
+   - Start your game normally
+   - MLVScan will automatically initialize and scan all installed plugins
+   - Check the BepInEx console/log for scan results
+
+---
+
+## BepInEx 6.x Il2Cpp Installation
+
+### Steps
+
+1. **Download MLVScan**
+   - Visit the [Releases page](https://github.com/ifBars/MLVScan/releases)
+   - Download the latest `MLVScan.BepInEx6.IL2CPP.dll`
+
+2. **Install the Plugin**
+   - Navigate to your game's installation folder
+   - Open the `BepInEx/plugins` folder
+   - Copy `MLVScan.BepInEx6.IL2CPP.dll` into the `BepInEx/plugins` folder
+
+3. **Launch Your Game**
+   - Start your game normally
+   - MLVScan will automatically initialize and scan all installed plugins
+   - Check the BepInEx console/log for scan results
+
+---
+
 ## What Happens During Scanning
 
 When you launch your game with MLVScan installed:
 
-1. **Pre-load Analysis**: MLVScan scans all mods *before* they execute
+1. **Pre-load Analysis**: MLVScan scans all mods/plugins *before* they execute
 2. **Pattern Detection**: Uses 17+ detection rules from MLVScan.Core to identify suspicious code
 3. **Hash Verification**: Checks mod SHA256 hashes against your whitelist
-4. **Automatic Protection**: Disables any mods with suspicious patterns above the threshold
-5. **Report Generation**: Creates detailed reports for any flagged mods
+4. **Automatic Protection**: Disables any mods/plugins with suspicious patterns above the threshold
+5. **Report Generation**: Creates detailed reports for any flagged mods/plugins
 
 ## Understanding the Console Output
 
